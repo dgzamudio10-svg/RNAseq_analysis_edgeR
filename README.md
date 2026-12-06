@@ -1,9 +1,5 @@
 # RNAseq_using edgeR package
-```
-R packages
-```
-## Load packages for RNA seq
-## Load edgeR, dplyr,readr, ggplot
+## Load R packages for RNA seq (edgeR, dplyr,readr, ggplot)
 1. library(edgeR)
 2. library(dplyr)
 3. library(readr)
