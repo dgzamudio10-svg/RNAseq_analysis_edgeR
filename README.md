@@ -8,42 +8,27 @@
 5. library(pheatmap)
 
 # 1. Load the Expression matrix table (adjust read.csv / read.delim depending on separator)
+```
 setwd("~/cousins/zamudio/Data")
 raw_df <- read.csv("Expression_matrix.csv", header = TRUE, stringsAsFactors = FALSE)
-
+```
 #1a. Extract only the count columns (18 samples)
+```
 count_cols <- grep("_count$", colnames(raw_df), value = TRUE)
 count_mat <- as.matrix(raw_df[, count_cols])
-
+```
 #1b. Assign gene_id as row names
+```
 rownames(count_mat) <- raw_df$gene_id
-
+```
 #1c. Ensure counts are integers (DESeq2 requires integer mode)
 #Check first if non-integers exist; if from quantification/averaging, round cleanly:
+```
 count_mat <- round(count_mat)
 storage.mode(count_mat) <- "integer"
-
+```
 #Quick sanity check
+```
 dim(count_mat)         #Should be (num_genes, # of samples)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+```
 
