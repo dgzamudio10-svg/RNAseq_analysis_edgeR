@@ -157,5 +157,299 @@ contrasts_mat <- makeContrasts(
 contrasts_mat
 ```
 # 10. Comparison between genotypes and light conditions
+## 10.1 WT_fluctuating vs. 348_fluctuating
+```{r}
+# Run Quasi Likelihood F-test for Mutant 348 vs WT under Fluctuating light
+qlf_348_vs_wt_fluct <- glmQLFTest(fit, contrast = contrasts_mat[, "geno_348_vs_wt_fluct"])
+tt_348_vs_wt_fluct  <- topTags(qlf_348_vs_wt_fluct, n = Inf)$table
+#tt_348_vs_wt_fluct
 
+# Extract full table (FDR is Benjamini-Hochberg adjusted p-value in edgeR)
+res_edger_348flu <- topTags(qlf_348_vs_wt_fluct, n = Inf, sort.by = "none")$table
 
+# Inspect significant DEGs (FDR < 0.05)
+sig_348_vs_wt_fluct <- subset(tt_348_vs_wt_fluct, FDR < 0.05)
+nrow(sig_348_vs_wt_fluct)
+head(sig_348_vs_wt_fluct)
+```
+### 10.1.1 MA Plot of WT_fluctuating vs. 348_fluctuating
+```{r}
+ma_df <- tt_348_vs_wt_fluct
+ma_df$sig <- !is.na(ma_df$FDR) & ma_df$FDR < 0.05 & abs(ma_df$logFC) >= 1
+
+ggplot(ma_df, aes(x = logCPM, y = logFC)) +
+  geom_hline(yintercept = 0, color = "grey60", linewidth = 0.6) +
+  geom_point(
+    data = subset(ma_df, !sig),
+    color = "grey50",
+    alpha = 0.35,
+    size = 1.6
+  ) +
+  geom_point(
+    data = subset(ma_df, sig),
+    color = "#8AC926",
+    alpha = 0.9,
+    size = 2.2
+  ) +
+  scale_x_continuous(breaks = seq(0, 16, by = 2), limits = c(0, 16)) +
+  labs(
+    x = expression(log[2]~"Counts per Million"),
+    y = expression(log[2]~"Fold Change")
+  ) +
+  theme_classic(base_size = 12) +
+  theme(
+    axis.line = element_line(color = "grey50"),
+    axis.ticks = element_line(color = "grey50")
+  )
+```
+### 10.1.2 Volcano plot of WT_fluctuating vs. 348_fluctuating
+```{r}
+volcano_df <- res_edger_348flu
+volcano_df$gene_id <- rownames(volcano_df)
+volcano_df$neg_log10_fdr <- -log10(volcano_df$FDR)
+
+lfc_cut = 1.0
+fdr_cut = 0.05
+
+volcano_df$status <- "NS"
+volcano_df$status[volcano_df$FDR < fdr_cut & volcano_df$logFC >= lfc_cut]  <- "Up"
+volcano_df$status[volcano_df$FDR < fdr_cut & volcano_df$logFC <= -lfc_cut] <- "Down"
+volcano_df$status <- factor(volcano_df$status, levels = c("Down", "NS", "Up"))
+
+ggplot(volcano_df, aes(x = logFC, y = neg_log10_fdr, color = status)) +
+  geom_point(alpha = 0.65, size = 1.6) +
+  scale_x_continuous(limits = c(-10,10), breaks = seq(-10,10,2))+
+  scale_y_continuous(breaks = seq(0,10,1))+
+  scale_color_manual(values = c("Down" = "#1f77b4", "NS" = "grey70", "Up" = "#d62728")) +
+  geom_vline(xintercept = c(-lfc_cut, lfc_cut), linetype = "dashed", color = "grey40") +
+  geom_hline(yintercept = -log10(fdr_cut), linetype = "dashed", color = "grey40") +
+  labs(
+    title = "edgeR Volcano Plot: Fluctuating_348 vs Fluctuating_WT",
+    x = expression(log[2]~"Fold Change (logFC)"),
+    y = expression(-log[10]~"FDR"),
+    color = "DEG Status"
+  ) +
+  theme_bw()
+```
+## 10.2 WT_constant vs. 348_constant
+```{r}
+# Run Quasi Likelihood F-test for Mutant 348 vs WT under constant light
+qlf_348_vs_wt_const <- glmQLFTest(fit, contrast = contrasts_mat[, "geno_348_vs_wt_const"])
+tt_348_vs_wt_const  <- topTags(qlf_348_vs_wt_const, n = Inf)$table
+#tt_348_vs_wt_fluct
+
+# Extract full table (FDR is Benjamini-Hochberg adjusted p-value in edgeR)
+res_edger_348cons <- topTags(qlf_348_vs_wt_const, n = Inf, sort.by = "none")$table
+
+# Inspect significant DEGs (FDR < 0.05)
+sig_348_vs_wt_const <- subset(tt_348_vs_wt_const, FDR < 0.05)
+nrow(sig_348_vs_wt_const)
+head(sig_348_vs_wt_const)
+```
+### 10.2.1 MA Plot of WT_constant vs. 348_constant
+```{r}
+ma_df <- tt_348_vs_wt_const
+ma_df$sig <- !is.na(ma_df$FDR) & ma_df$FDR < 0.05 & abs(ma_df$logFC) >= 1
+
+ggplot(ma_df, aes(x = logCPM, y = logFC)) +
+  geom_hline(yintercept = 0, color = "grey60", linewidth = 0.6) +
+  geom_point(
+    data = subset(ma_df, !sig),
+    color = "grey50",
+    alpha = 0.35,
+    size = 1.6
+  ) +
+  geom_point(
+    data = subset(ma_df, sig),
+    color = "#8AC926",
+    alpha = 0.9,
+    size = 2.2
+  ) +
+  scale_x_continuous(breaks = seq(0, 16, by = 2), limits = c(0, 16)) +
+  labs(
+    x = expression(log[2]~"Counts per Million"),
+    y = expression(log[2]~"Fold Change")
+  ) +
+  theme_classic(base_size = 12) +
+  theme(
+    axis.line = element_line(color = "grey50"),
+    axis.ticks = element_line(color = "grey50")
+  )
+```
+### 10.2.2 Volcano plot of WT_constant vs. 348_constant
+```{r}
+volcano_df <- res_edger_348cons
+volcano_df$gene_id <- rownames(volcano_df)
+volcano_df$neg_log10_fdr <- -log10(volcano_df$FDR)
+
+lfc_cut = 1.0
+fdr_cut = 0.05
+
+volcano_df$status <- "NS"
+volcano_df$status[volcano_df$FDR < fdr_cut & volcano_df$logFC >= lfc_cut]  <- "Up"
+volcano_df$status[volcano_df$FDR < fdr_cut & volcano_df$logFC <= -lfc_cut] <- "Down"
+volcano_df$status <- factor(volcano_df$status, levels = c("Down", "NS", "Up"))
+
+ggplot(volcano_df, aes(x = logFC, y = neg_log10_fdr, color = status)) +
+  geom_point(alpha = 0.65, size = 1.6) +
+  scale_x_continuous(limits = c(-10,10), breaks = seq(-10,10,2))+
+  scale_y_continuous(breaks = seq(0,10,1))+
+  scale_color_manual(values = c("Down" = "#1f77b4", "NS" = "grey70", "Up" = "#d62728")) +
+  geom_vline(xintercept = c(-lfc_cut, lfc_cut), linetype = "dashed", color = "grey40") +
+  geom_hline(yintercept = -log10(fdr_cut), linetype = "dashed", color = "grey40") +
+  labs(
+    title = "edgeR Volcano Plot: Constant_348 vs Constant_WT",
+    x = expression(log[2]~"Fold Change (logFC)"),
+    y = expression(-log[10]~"FDR"),
+    color = "DEG Status"
+  ) +
+  theme_bw()
+```
+## 10.3 WT_fluctuating vs. 357_fluctuating
+```{r}
+# Run Quasi Likelihood F-test for Mutant 357 vs WT under Fluctuating light
+qlf_357_vs_wt_fluct <- glmQLFTest(fit, contrast = contrasts_mat[, "geno_357_vs_wt_fluct"])
+tt_357_vs_wt_fluct  <- topTags(qlf_357_vs_wt_fluct, n = Inf)$table
+#tt_348_vs_wt_fluct
+
+# Extract full table (FDR is Benjamini-Hochberg adjusted p-value in edgeR)
+res_edger_357flu <- topTags(qlf_357_vs_wt_fluct, n = Inf, sort.by = "none")$table
+
+# Inspect significant DEGs (FDR < 0.05)
+sig_357_vs_wt_fluct <- subset(tt_357_vs_wt_fluct, FDR < 0.05)
+nrow(sig_357_vs_wt_fluct)
+head(sig_357_vs_wt_fluct)
+```
+### 10.3.1 MA Plot of WT_fluctuating vs. 357_fluctuating
+```{r}
+ma_df <- tt_357_vs_wt_fluct
+ma_df$sig <- !is.na(ma_df$FDR) & ma_df$FDR < 0.05 & abs(ma_df$logFC) >= 1
+
+ggplot(ma_df, aes(x = logCPM, y = logFC)) +
+  geom_hline(yintercept = 0, color = "grey60", linewidth = 0.6) +
+  geom_point(
+    data = subset(ma_df, !sig),
+    color = "grey50",
+    alpha = 0.35,
+    size = 1.6
+  ) +
+  geom_point(
+    data = subset(ma_df, sig),
+    color = "#8AC926",
+    alpha = 0.9,
+    size = 2.2
+  ) +
+  scale_x_continuous(breaks = seq(0, 16, by = 2), limits = c(0, 16)) +
+  labs(
+    x = expression(log[2]~"Counts per Million"),
+    y = expression(log[2]~"Fold Change")
+  ) +
+  theme_classic(base_size = 12) +
+  theme(
+    axis.line = element_line(color = "grey50"),
+    axis.ticks = element_line(color = "grey50")
+  )
+```
+### 10.3.2 Volcano plot of WT_fluctuating vs. 357_fluctuating
+```{r}
+volcano_df <- res_edger_357flu
+volcano_df$gene_id <- rownames(volcano_df)
+volcano_df$neg_log10_fdr <- -log10(volcano_df$FDR)
+
+lfc_cut = 1.0
+fdr_cut = 0.05
+
+volcano_df$status <- "NS"
+volcano_df$status[volcano_df$FDR < fdr_cut & volcano_df$logFC >= lfc_cut]  <- "Up"
+volcano_df$status[volcano_df$FDR < fdr_cut & volcano_df$logFC <= -lfc_cut] <- "Down"
+volcano_df$status <- factor(volcano_df$status, levels = c("Down", "NS", "Up"))
+
+ggplot(volcano_df, aes(x = logFC, y = neg_log10_fdr, color = status)) +
+  geom_point(alpha = 0.65, size = 1.6) +
+  scale_x_continuous(limits = c(-10,10), breaks = seq(-10,10,2))+
+  scale_y_continuous(breaks = seq(0,10,1))+
+  scale_color_manual(values = c("Down" = "#1f77b4", "NS" = "grey70", "Up" = "#d62728")) +
+  geom_vline(xintercept = c(-lfc_cut, lfc_cut), linetype = "dashed", color = "grey40") +
+  geom_hline(yintercept = -log10(fdr_cut), linetype = "dashed", color = "grey40") +
+  labs(
+    title = "edgeR Volcano Plot: Fluctuating_357 vs Fluctuating_WT",
+    x = expression(log[2]~"Fold Change (logFC)"),
+    y = expression(-log[10]~"FDR"),
+    color = "DEG Status"
+  ) +
+  theme_bw()
+```
+## 10.4 WT_constant vs. 357_constant
+```{r}
+# Run Quasi Likelihood F-test for Mutant 348 vs WT under constant light
+qlf_357_vs_wt_const <- glmQLFTest(fit, contrast = contrasts_mat[, "geno_357_vs_wt_const"])
+tt_357_vs_wt_const  <- topTags(qlf_357_vs_wt_const, n = Inf)$table
+#tt_348_vs_wt_fluct
+
+# Extract full table (FDR is Benjamini-Hochberg adjusted p-value in edgeR)
+res_edger_357cons <- topTags(qlf_357_vs_wt_const, n = Inf, sort.by = "none")$table
+
+# Inspect significant DEGs (FDR < 0.05)
+sig_357_vs_wt_const <- subset(tt_357_vs_wt_const, FDR < 0.05)
+nrow(sig_357_vs_wt_const)
+head(sig_357_vs_wt_const)
+```
+### 10.4.1 MA Plot of WT_constant vs. 357_constant
+```{r}
+ma_df <- tt_357_vs_wt_const
+ma_df$sig <- !is.na(ma_df$FDR) & ma_df$FDR < 0.05 & abs(ma_df$logFC) >= 1
+
+ggplot(ma_df, aes(x = logCPM, y = logFC)) +
+  geom_hline(yintercept = 0, color = "grey60", linewidth = 0.6) +
+  geom_point(
+    data = subset(ma_df, !sig),
+    color = "grey50",
+    alpha = 0.35,
+    size = 1.6
+  ) +
+  geom_point(
+    data = subset(ma_df, sig),
+    color = "#8AC926",
+    alpha = 0.9,
+    size = 2.2
+  ) +
+  scale_x_continuous(breaks = seq(0, 16, by = 2), limits = c(0, 16)) +
+  labs(
+    x = expression(log[2]~"Counts per Million"),
+    y = expression(log[2]~"Fold Change")
+  ) +
+  theme_classic(base_size = 12) +
+  theme(
+    axis.line = element_line(color = "grey50"),
+    axis.ticks = element_line(color = "grey50")
+  )
+```
+### 10.4.2 Volcano plot of WT_constant vs. 357_constant
+```{r}
+volcano_df <- res_edger_357cons
+volcano_df$gene_id <- rownames(volcano_df)
+volcano_df$neg_log10_fdr <- -log10(volcano_df$FDR)
+
+lfc_cut = 1.0
+fdr_cut = 0.05
+
+volcano_df$status <- "NS"
+volcano_df$status[volcano_df$FDR < fdr_cut & volcano_df$logFC >= lfc_cut]  <- "Up"
+volcano_df$status[volcano_df$FDR < fdr_cut & volcano_df$logFC <= -lfc_cut] <- "Down"
+volcano_df$status <- factor(volcano_df$status, levels = c("Down", "NS", "Up"))
+
+ggplot(volcano_df, aes(x = logFC, y = neg_log10_fdr, color = status)) +
+  geom_point(alpha = 0.65, size = 1.6) +
+  scale_x_continuous(limits = c(-10,10), breaks = seq(-10,10,2))+
+  scale_y_continuous(breaks = seq(0,10,1))+
+  scale_color_manual(values = c("Down" = "#1f77b4", "NS" = "grey70", "Up" = "#d62728")) +
+  geom_vline(xintercept = c(-lfc_cut, lfc_cut), linetype = "dashed", color = "grey40") +
+  geom_hline(yintercept = -log10(fdr_cut), linetype = "dashed", color = "grey40") +
+  labs(
+    title = "edgeR Volcano Plot: Constant_357 vs Constant_WT",
+    x = expression(log[2]~"Fold Change (logFC)"),
+    y = expression(-log[10]~"FDR"),
+    color = "DEG Status"
+  ) +
+  theme_bw()
+```
