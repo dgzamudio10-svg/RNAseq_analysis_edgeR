@@ -9,8 +9,8 @@
 
 # 1. Load the Expression matrix table (adjust read.csv / read.delim depending on separator)
 ```
-setwd("~/cousins/zamudio/Data")
-raw_df <- read.csv("Expression_matrix.csv", header = TRUE, stringsAsFactors = FALSE)
+setwd("~/#######") # set your working directory
+raw_df <- read.csv("Expression_matrix.csv", header = TRUE, stringsAsFactors = FALSE) #Change the CSV file as needed
 ```
 #1a. Extract only the count columns (18 samples)
 ```
@@ -33,7 +33,7 @@ dim(count_mat)         #Should be (num_genes, # of samples)
 ```
 # 2. Build a metadata that aligns the matrix data
 ```
-sample_names <- colnames(count_mat)
+sample_names <- colnames(count_mat) ### this table include treatment names and number of replicates
 
 col_data <- data.frame(
   row.names = sample_names,
@@ -173,7 +173,7 @@ nrow(sig_348_vs_wt_fluct)
 head(sig_348_vs_wt_fluct)
 ```
 ### 10.1.1 MA Plot of WT_fluctuating vs. 348_fluctuating
-```{r}
+```{r} 
 ma_df <- tt_348_vs_wt_fluct
 ma_df$sig <- !is.na(ma_df$FDR) & ma_df$FDR < 0.05 & abs(ma_df$logFC) >= 1
 
@@ -201,6 +201,7 @@ ggplot(ma_df, aes(x = logCPM, y = logFC)) +
     axis.line = element_line(color = "grey50"),
     axis.ticks = element_line(color = "grey50")
   )
+# This scatter plot identify genes that are upregulated and downregulated. If log2FC > 0, a gene is upregulated, If log2FC < 0, a gene is downregulated, If log2FC ~ 0,a gene is not differentially expressed.
 ```
 ### 10.1.2 Volcano plot of WT_fluctuating vs. 348_fluctuating
 ```{r}
@@ -230,6 +231,7 @@ ggplot(volcano_df, aes(x = logFC, y = neg_log10_fdr, color = status)) +
     color = "DEG Status"
   ) +
   theme_bw()
+#Similar to MA plot, volcano plot also shows the upregiulated and downregulated genes that are stistically significant (p value) 
 ```
 ## 10.2 WT_constant vs. 348_constant
 ```{r}
