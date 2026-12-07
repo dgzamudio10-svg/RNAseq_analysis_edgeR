@@ -173,6 +173,7 @@ nrow(sig_348_vs_wt_fluct)
 head(sig_348_vs_wt_fluct)
 ```
 ### 10.1.1 MA Plot of WT_fluctuating vs. 348_fluctuating
+* This scatter plot identify genes that are upregulated and downregulated. If log2FC > 0, a gene is upregulated, If log2FC < 0, a gene is downregulated, If log2FC ~ 0,a gene is not differentially expressed.
 ```{r} 
 ma_df <- tt_348_vs_wt_fluct
 ma_df$sig <- !is.na(ma_df$FDR) & ma_df$FDR < 0.05 & abs(ma_df$logFC) >= 1
@@ -201,9 +202,9 @@ ggplot(ma_df, aes(x = logCPM, y = logFC)) +
     axis.line = element_line(color = "grey50"),
     axis.ticks = element_line(color = "grey50")
   )
-# This scatter plot identify genes that are upregulated and downregulated. If log2FC > 0, a gene is upregulated, If log2FC < 0, a gene is downregulated, If log2FC ~ 0,a gene is not differentially expressed.
 ```
 ### 10.1.2 Volcano plot of WT_fluctuating vs. 348_fluctuating
+* Similar to MA plot, volcano plot also shows the upregiulated and downregulated genes that are stistically significant (p value) 
 ```{r}
 volcano_df <- res_edger_348flu
 volcano_df$gene_id <- rownames(volcano_df)
@@ -231,7 +232,6 @@ ggplot(volcano_df, aes(x = logFC, y = neg_log10_fdr, color = status)) +
     color = "DEG Status"
   ) +
   theme_bw()
-#Similar to MA plot, volcano plot also shows the upregiulated and downregulated genes that are stistically significant (p value) 
 ```
 ## 10.2 WT_constant vs. 348_constant
 ```{r}
