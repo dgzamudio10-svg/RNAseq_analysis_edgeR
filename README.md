@@ -8,6 +8,7 @@
 5. library(pheatmap)
 
 # 1. Load the Expression matrix table (adjust read.csv / read.delim depending on separator)
+* The table should have a column gene ID and cpm (count per million) values of each treatment
 ```
 setwd("~/#######") # set your working directory
 raw_df <- read.csv("Expression_matrix.csv", header = TRUE, stringsAsFactors = FALSE) #Change the CSV file as needed
