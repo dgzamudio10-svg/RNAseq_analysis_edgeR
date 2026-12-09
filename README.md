@@ -22,7 +22,7 @@ count_mat <- as.matrix(raw_df[, count_cols])
 ```
 rownames(count_mat) <- raw_df$gene_id
 ```
-#1c. Ensure counts are integers (DESeq2 requires integer mode)
+#1c. Ensure counts are integers
 #Check first if non-integers exist; if from quantification/averaging, round cleanly:
 ```
 count_mat <- round(count_mat)
@@ -33,6 +33,7 @@ storage.mode(count_mat) <- "integer"
 dim(count_mat)         #Should be (num_genes, # of samples)
 ```
 # 2. Build a metadata that aligns the matrix data
+* For this dataset, there are 3 different genotypes (WT, 348 and 357), 2 light regimes (constant and fluctuating) and 3 replicates.
 ```
 sample_names <- colnames(count_mat) ### this table include treatment names and number of replicates
 
@@ -52,7 +53,7 @@ col_data <- data.frame(
     rep("Constant", 9)
   )),
    group = factor(c(
-    rep("Fluctuating_WT", 3),
+    rep("Fluctuating_WT", 3), # 3 is the number of replicates per each genotype
     rep("Fluctuating_348", 3),
     rep("Fluctuating_357", 3),
     rep("Constant_WT", 3),
