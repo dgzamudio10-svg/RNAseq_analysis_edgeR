@@ -158,7 +158,7 @@ contrasts_mat <- makeContrasts(
 )
 contrasts_mat
 ```
-# 10. Comparison between genotypes and light conditions
+# 10. Comparison between genotypes within light conditions
 ## 10.1 WT_fluctuating vs. 348_fluctuating
 ```{r}
 # Run Quasi Likelihood F-test for Mutant 348 vs WT under Fluctuating light
